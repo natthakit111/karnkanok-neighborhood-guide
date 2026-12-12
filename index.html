@@ -241,4 +241,1405 @@
                 <div
                     class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
                     <div class="flex items-center gap-2 text-xs text-slate-600">
-                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-teal-700"></spa
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-teal-700"></span>
+                        <span id="lblMapOrigin" class="font-medium text-slate-800">Origin: Karnkanok Ville 11</span>
+                        <span id="lblMapRings" class="hidden sm:inline text-slate-400">· Inner ring 2 km / Outer ring 5
+                            km</span>
+                    </div>
+                    <div id="selectedBadge"
+                        class="text-xs font-medium text-teal-700 truncate max-w-[220px] sm:max-w-xs">
+                        Click a pin or list item for details
+                    </div>
+                </div>
+                <div id="map"></div>
+            </div>
+
+            <!-- Places List Panel -->
+            <div
+                class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                    <h2 id="lblListTitle" class="text-sm font-bold text-slate-800">Nearby Landmarks &amp; Amenities</h2>
+                    <span id="listCountBadge"
+                        class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">36</span>
+                </div>
+                <div id="placesList"
+                    class="divide-y divide-slate-100 max-h-[560px] lg:max-h-[572px] overflow-y-auto places-scroll">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toastText">Summary copied to clipboard</span>
+    </div>
+
+    <script>
+        const HOME = {
+            name: 'Airbnb House — Karnkanok Ville 11 (405/25)',
+            address: '405/25 Karnkanok Ville 11, San Na Meng, San Sai, Chiang Mai 50210',
+            lat: 18.8445672,
+            lng: 99.0602570
+        };
+
+        const CATEGORIES = {
+            all: { label: 'All', emoji: '📍', color: '#0f766e', bg: '#f0fdfa', border: '#99f6e4' },
+            '7eleven': { label: '7-Eleven', emoji: '🏪', color: '#15803d', bg: '#f0fdf4', border: '#bbf7d0' },
+            gas: { label: 'Gas Stations', emoji: '⛽', color: '#ea580c', bg: '#fff7ed', border: '#fed7aa' },
+            mall: { label: 'Shopping Malls', emoji: '🛍️', color: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe' },
+            hospital: { label: 'Hospitals', emoji: '🏥', color: '#dc2626', bg: '#fef2f2', border: '#fecaca' },
+            market: { label: 'Markets', emoji: '🥦', color: '#ca8a04', bg: '#fefce8', border: '#fef08a' },
+            bigc_lotus: { label: "Big C / Lotus's", emoji: '🛒', color: '#0284c7', bg: '#f0f9ff', border: '#bae6fd' },
+            temple: { label: 'Temples', emoji: '🛕', color: '#b45309', bg: '#fffbeb', border: '#fde68a' },
+            intl_school: { label: 'International Schools', emoji: '🎓', color: '#4338ca', bg: '#eef2ff', border: '#c7d2fe' },
+            other: { label: 'Other Key Places', emoji: '📌', color: '#475569', bg: '#f8fafc', border: '#cbd5e1' }
+        };
+
+        const PLACES = [
+            {
+                id: 'kv11-gate',
+                name: 'Karnkanok Ville 11 Entrance Gate',
+                category: 'other',
+                lat: 18.8446862,
+                lng: 99.0618686,
+                distanceKm: 0.25,
+                durationMin: 1,
+                hours: '24-hour security gate',
+                address: 'Karnkanok Ville 11 Main Gate, San Na Meng, San Sai',
+                note: 'Main entrance &amp; exit security gate of Karnkanok Ville 11'
+            },
+            {
+                id: 'laundry-24h',
+                name: '24-Hour Self-Service Laundry (Wash &amp; Dry)',
+                category: 'other',
+                lat: 18.8420290,
+                lng: 99.0598473,
+                distanceKm: 0.65,
+                durationMin: 2,
+                hours: 'Open 24 hours',
+                address: '404/12 San Na Meng, San Sai, Chiang Mai 50210',
+                note: '24-hour coin-operated self-service washer &amp; dryer near the village'
+            },
+            {
+                id: '711-sannameng-23452',
+                name: '7-Eleven San Na Meng (#23452)',
+                category: '7eleven',
+                lat: 18.8392072,
+                lng: 99.0584126,
+                distanceKm: 1.0,
+                durationMin: 3,
+                hours: 'Open 24 hours',
+                address: 'San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Closest 7-Eleven to the Airbnb house (~3 mins drive)'
+            },
+            {
+                id: 'mini-bigc-sannameng',
+                name: 'Mini Big C San Na Meng',
+                category: 'bigc_lotus',
+                lat: 18.8348723,
+                lng: 99.0575268,
+                distanceKm: 1.5,
+                durationMin: 4,
+                hours: 'Open 24 hours',
+                address: 'San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Convenient neighborhood Mini Big C for groceries &amp; daily essentials'
+            },
+            {
+                id: 'meta-mall-rimping',
+                name: 'Meta Mall &amp; Rimping Supermarket',
+                category: 'mall',
+                lat: 18.8212719,
+                lng: 99.0411395,
+                distanceKm: 6.6,
+                durationMin: 10,
+                hours: 'Open daily',
+                address: '438 Moo 2, San Sai Noi, San Sai, Chiang Mai 50210',
+                note: 'Lifestyle mall with Rimping Supermarket, pharmacy, cafes &amp; restaurants'
+            },
+            {
+                id: 'one-nimman',
+                name: 'One Nimman &amp; Nimmanhaemin Area',
+                category: 'mall',
+                lat: 18.7993106,
+                lng: 98.9671585,
+                distanceKm: 15.1,
+                durationMin: 29,
+                hours: '11:00 AM–10:00 PM',
+                address: '1/1-1/5 Nimmanhaemin Rd, Suthep, Mueang Chiang Mai 50200',
+                note: 'Iconic lifestyle mall, artisan shops, cafes &amp; Nimman dining hub'
+            },
+            {
+                id: 'wat-sannameng',
+                name: 'Wat San Na Meng',
+                category: 'temple',
+                lat: 18.842717,
+                lng: 99.0606526,
+                distanceKm: 0.55,
+                durationMin: 2,
+                hours: 'Open daily',
+                address: '404 34 San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Local community temple right near the village entrance'
+            },
+            {
+                id: 'health-sannameng',
+                name: 'San Na Meng Subdistrict Health Center',
+                category: 'hospital',
+                lat: 18.837721,
+                lng: 99.0576253,
+                distanceKm: 1.2,
+                durationMin: 3,
+                hours: 'Mon–Fri 8:30 AM–4:30 PM · Sat 9:00 AM–12:00 PM',
+                address: '227 San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Nearest primary public health clinic · Tel: 053-038-140'
+            },
+            {
+                id: 'lotus-sannameng',
+                name: "Lotus's Go Fresh San Na Meng",
+                category: 'bigc_lotus',
+                lat: 18.8342548,
+                lng: 99.0579781,
+                distanceKm: 1.6,
+                durationMin: 4,
+                hours: 'Open 24 hours',
+                address: 'San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Closest neighborhood mini-supermarket for groceries & daily essentials'
+            },
+            {
+                id: 'pt-sansai4',
+                name: 'PT Gas Station San Sai 4',
+                category: 'gas',
+                lat: 18.841166,
+                lng: 99.070262,
+                distanceKm: 2.0,
+                durationMin: 5,
+                hours: '6:00 AM–9:00 PM',
+                address: '118 Moo 4, San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Opposite Santisuk Market, convenient fuel stop near the house'
+            },
+            {
+                id: '711-santisuk',
+                name: '7-Eleven Santisuk Market (06612)',
+                category: '7eleven',
+                lat: 18.8441403,
+                lng: 99.0743328,
+                distanceKm: 2.1,
+                durationMin: 4,
+                hours: 'Open 24 hours',
+                address: '146/12-13 San Na Meng, San Sai, Chiang Mai',
+                note: 'Nearest 7-Eleven along the main Chiang Mai–Doi Saket road'
+            },
+            {
+                id: 'market-khacharoen',
+                name: 'Kha Charoen Market',
+                category: 'market',
+                lat: 18.8443987,
+                lng: 99.0748036,
+                distanceKm: 2.1,
+                durationMin: 4,
+                hours: '8:00 AM–11:00 PM',
+                address: 'San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Popular evening street food, fresh produce & pharmacy stalls'
+            },
+            {
+                id: 'lotus-khacharoen',
+                name: "Lotus's Go Fresh Kha Charoen Market",
+                category: 'bigc_lotus',
+                lat: 18.8442067,
+                lng: 99.0744754,
+                distanceKm: 2.2,
+                durationMin: 4,
+                hours: 'Open 24 hours',
+                address: '146/16-18 San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Located inside Kha Charoen Market zone next to 7-Eleven'
+            },
+            {
+                id: '711-kurusapa',
+                name: '7-Eleven Kurusapa Village (09673)',
+                category: '7eleven',
+                lat: 18.8363629,
+                lng: 99.0626573,
+                distanceKm: 2.2,
+                durationMin: 6,
+                hours: 'Open 24 hours',
+                address: '188/73 Soi 23, San Na Meng, San Sai, Chiang Mai 50210',
+                note: '24-hour convenience store inside Kurusapa neighborhood'
+            },
+            {
+                id: 'police-sansai',
+                name: 'San Sai Police Station',
+                category: 'other',
+                lat: 18.8483712,
+                lng: 99.0445896,
+                distanceKm: 2.8,
+                durationMin: 8,
+                hours: 'Open 24 hours',
+                address: 'San Sai Luang, San Sai, Chiang Mai 50210',
+                note: 'District police headquarters · Tel: 053-491-949'
+            },
+            {
+                id: 'wat-maekuang',
+                name: 'Wat Mae Kuang',
+                category: 'temple',
+                lat: 18.8320436,
+                lng: 99.049338,
+                distanceKm: 3.1,
+                durationMin: 9,
+                hours: 'Open daily',
+                address: '28 Moo 6, San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Historic local Lanna temple near Mae Kuang intersection'
+            },
+            {
+                id: 'wat-pasureeporn',
+                name: 'Wat Pa Sureeporn Wanaram',
+                category: 'temple',
+                lat: 18.8308294,
+                lng: 99.0537935,
+                distanceKm: 3.3,
+                durationMin: 9,
+                hours: '6:00 AM–7:00 PM',
+                address: 'San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Peaceful forest-style meditation temple near Mae Kuang Market'
+            },
+            {
+                id: 'homepro-sansai',
+                name: 'HomePro Chiang Mai San Sai',
+                category: 'mall',
+                lat: 18.8350192,
+                lng: 99.037264,
+                distanceKm: 5.1,
+                durationMin: 14,
+                hours: 'Open daily',
+                address: '49 Moo 4, Outer Ring Rd, San Sai Noi, San Sai',
+                note: 'Home improvement, furniture, appliances & household goods'
+            },
+            {
+                id: 'tweechol-garden',
+                name: 'Tweechol Botanic Garden',
+                category: 'other',
+                lat: 18.8567246,
+                lng: 99.0995269,
+                distanceKm: 5.2,
+                durationMin: 7,
+                hours: 'Mon–Fri 8:30 AM–5:00 PM · Sat–Sun 8:30 AM–6:00 PM',
+                address: '118 Choeng Doi, Doi Saket, Chiang Mai 50220',
+                note: 'Large landscaped botanical park for cycling, jogging & cafes'
+            },
+            {
+                id: 'market-maekuang',
+                name: 'Mae Kuang Market',
+                category: 'market',
+                lat: 18.8305316,
+                lng: 99.0526606,
+                distanceKm: 5.5,
+                durationMin: 9,
+                hours: '7:00 AM–10:00 PM',
+                address: 'San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Major fresh market with seafood, produce, cooked food & ATMs'
+            },
+            {
+                id: 'lotus-maekuang',
+                name: "Lotus's Go Fresh Mae Kuang Market",
+                category: 'bigc_lotus',
+                lat: 18.8301592,
+                lng: 99.0521878,
+                distanceKm: 5.5,
+                durationMin: 9,
+                hours: '6:00 AM–11:00 PM',
+                address: '369/1 Moo 6, San Na Meng, San Sai, Chiang Mai',
+                note: 'Right next to Mae Kuang Market on Highway 118'
+            },
+            {
+                id: 'ptt-sannameng',
+                name: 'PTT Station San Na Meng (Fuel + EV)',
+                category: 'gas',
+                lat: 18.8336563,
+                lng: 99.0570746,
+                distanceKm: 6.0,
+                durationMin: 11,
+                hours: 'Open 24 hours',
+                address: '157/10 San Na Meng, San Sai, Chiang Mai 50210',
+                note: 'Full-service station with EV chargers, 7-Eleven, KFC, laundry & ATM'
+            },
+            {
+                id: '711-pttor-sannameng',
+                name: '7-Eleven PTTOR San Na Meng (02934)',
+                category: '7eleven',
+                lat: 18.833728,
+                lng: 99.0572751,
+                distanceKm: 6.0,
+                durationMin: 11,
+                hours: 'Open 24 hours',
+                address: 'Inside PTT San Na Meng, Chiang Mai–Doi Saket Rd',
+                note: 'Large 7-Eleven inside PTT station with easy parking'
+            },
+            {
+                id: 'tonkla-school',
+                name: 'Tonkla School Chiang Mai (Bilingual)',
+                category: 'intl_school',
+                lat: 18.8525433,
+                lng: 99.0113917,
+                distanceKm: 7.5,
+                durationMin: 18,
+                hours: 'Mon–Fri 8:00 AM–5:00 PM',
+                address: '292 Moo 6, Chiang Mai–Mae Joe Rd, Nong Jom, San Sai',
+                note: 'Modern bilingual & STEM-focused school (Pre-K to Primary) · Tel: 053-345-912'
+            },
+            {
+                id: 'market-samyaek',
+                name: 'Sam Yaek Market',
+                category: 'market',
+                lat: 18.810806,
+                lng: 99.0279023,
+                distanceKm: 8.1,
+                durationMin: 14,
+                hours: '6:00 AM–8:00 PM',
+                address: '118 San Sai Noi, San Sai, Chiang Mai 50210',
+                note: 'Popular local market for fresh meat, vegetables & fruit'
+            },
+            {
+                id: 'lotus-ruamchok',
+                name: "Lotus's Chiang Mai - Ruamchok",
+                category: 'bigc_lotus',
+                lat: 18.8241872,
+                lng: 99.0135036,
+                distanceKm: 9.3,
+                durationMin: 18,
+                hours: '8:00 AM–10:00 PM',
+                address: '6 Chiang Mai–Phrao Rd, Fa Ham, Mueang Chiang Mai',
+                note: 'Full-size hypermarket with MR.DIY, KFC, MK & mobile shops'
+            },
+            {
+                id: 'central-chiangmai',
+                name: 'Central Chiangmai (Central Festival)',
+                category: 'mall',
+                lat: 18.8062495,
+                lng: 99.0174462,
+                distanceKm: 9.6,
+                durationMin: 18,
+                hours: '10:00 AM–10:00 PM',
+                address: '99 Moo 4, Superhighway, Nong Pa Khrang, Mueang Chiang Mai',
+                note: 'Largest shopping mall in East Chiang Mai with cinema, Tops & dining'
+            },
+            {
+                id: 'bigc-extra',
+                name: 'Big C Extra Chiang Mai 2',
+                category: 'bigc_lotus',
+                lat: 18.7977052,
+                lng: 99.0217934,
+                distanceKm: 9.7,
+                durationMin: 17,
+                hours: '9:00 AM–10:00 PM',
+                address: '94 Moo 4, Superhighway, Nong Pa Khrang, Mueang Chiang Mai',
+                note: 'Hypermarket with imported groceries, HomePro, banks & food court'
+            },
+            {
+                id: 'arcade-bus-3',
+                name: 'Chiang Mai Bus Terminal 3 (Arcade)',
+                category: 'other',
+                lat: 18.799825,
+                lng: 99.017701,
+                distanceKm: 9.9,
+                durationMin: 20,
+                hours: 'Open 24 hours',
+                address: 'Wat Ket, Mueang Chiang Mai 50000',
+                note: 'Main intercity bus terminal (Bangkok, Chiang Rai, Pai) opposite Central'
+            },
+            {
+                id: 'meechok-plaza',
+                name: 'Ruamchok Mall &amp; Meechok Plaza',
+                category: 'mall',
+                lat: 18.8236729,
+                lng: 99.0114733,
+                distanceKm: 10.1,
+                durationMin: 21,
+                hours: 'Open daily',
+                address: '206 Fa Ham, Mueang Chiang Mai 50000',
+                note: 'Community mall with Rimping Supermarket, cafes, banks & restaurants'
+            },
+            {
+                id: 'payap-univ',
+                name: 'Payap University (Mae Khao Campus)',
+                category: 'other',
+                lat: 18.7949696,
+                lng: 99.0327067,
+                distanceKm: 10.4,
+                durationMin: 15,
+                hours: 'Mon–Fri 9:00 AM–5:00 PM',
+                address: '272 Moo 2, Superhighway, San Phranet, San Sai',
+                note: 'Private university with international programs near the Middle Ring Rd'
+            },
+            {
+                id: 'bangkok-hospital-cm',
+                name: 'Bangkok Hospital Chiang Mai',
+                category: 'hospital',
+                lat: 18.7887107,
+                lng: 99.0261842,
+                distanceKm: 10.8,
+                durationMin: 16,
+                hours: 'Open 24 hours',
+                address: '88/8-9 Superhighway, Nong Pa Khrang, Mueang Chiang Mai',
+                note: 'JCI-accredited international private hospital · 24/7 ER · Tel: 052-089-888'
+            },
+            {
+                id: 'cmis-school',
+                name: 'Chiang Mai International School (CMIS)',
+                category: 'intl_school',
+                lat: 18.7977709,
+                lng: 99.0049089,
+                distanceKm: 10.9,
+                durationMin: 23,
+                hours: 'Mon–Fri (School hours)',
+                address: '13 Chetuphon Soi 1, Wat Ket, Mueang Chiang Mai 50000',
+                note: 'Established American-curriculum Pre-K to Grade 12 international school'
+            },
+            {
+                id: 'theppanya-hospital',
+                name: 'Theppanya Hospital',
+                category: 'hospital',
+                lat: 18.8102472,
+                lng: 99.0113466,
+                distanceKm: 10.9,
+                durationMin: 17,
+                hours: 'Open 24 hours',
+                address: '99 Moo 5, Chiang Mai–Lampang Rd, Fa Ham, Mueang Chiang Mai',
+                note: 'Private hospital near San Dek intersection · Tel: 052-088-999'
+            },
+            {
+                id: 'nis-school',
+                name: 'Nakornpayap International School (NIS)',
+                category: 'intl_school',
+                lat: 18.8467031,
+                lng: 98.9906349,
+                distanceKm: 12.3,
+                durationMin: 19,
+                hours: 'Mon–Fri (School hours)',
+                address: '240 Moo 6, San Phi Sua, Mueang Chiang Mai 50300',
+                note: 'WASC-accredited American curriculum (EY–Grade 12) via Ring Rd'
+            },
+            {
+                id: 'lanna3-hospital',
+                name: 'Lanna 3 Hospital',
+                category: 'hospital',
+                lat: 18.8155563,
+                lng: 98.9940998,
+                distanceKm: 14.3,
+                durationMin: 29,
+                hours: 'Open 24 hours',
+                address: '1/2 Sukkasem Rd, Chang Phueak, Mueang Chiang Mai',
+                note: 'Large private hospital · 24/7 ER · Tel: 052-015-999'
+            },
+            {
+                id: 'sansai-hospital',
+                name: 'San Sai Hospital',
+                category: 'hospital',
+                lat: 18.9209926,
+                lng: 98.9942253,
+                distanceKm: 14.4,
+                durationMin: 25,
+                hours: '7:00 AM–8:00 PM (24/7 ER)',
+                address: '201 Moo 11, Chiang Mai–Phrao Rd, San Sai, Chiang Mai',
+                note: 'District public hospital · Tel: 053-921-199'
+            },
+            {
+                id: 'ucis-school',
+                name: 'Unity Concord International School (UCIS)',
+                category: 'intl_school',
+                lat: 18.7483655,
+                lng: 99.0340002,
+                distanceKm: 15.3,
+                durationMin: 19,
+                hours: 'Mon–Fri 8:00 AM–5:00 PM',
+                address: '272 Moo 2, Superhighway, Nong Phueng, Saraphi 50140',
+                note: 'WASC-accredited American Common Core (Pre-K to Grade 12) · Tel: 052-135-061'
+            },
+            {
+                id: 'maya-mall',
+                name: 'MAYA Lifestyle Shopping Center',
+                category: 'mall',
+                lat: 18.8019077,
+                lng: 98.9675833,
+                distanceKm: 15.5,
+                durationMin: 35,
+                hours: '10:00 AM–10:00 PM',
+                address: '55/5 Huay Kaew Rd, Chang Phueak, Mueang Chiang Mai',
+                note: 'Popular Nimman mall with Rimping Supermarket, cinema & co-working'
+            },
+            {
+                id: 'sisb-school',
+                name: 'Singapore International School Chiangmai (SISB)',
+                category: 'intl_school',
+                lat: 18.7971377,
+                lng: 98.9802075,
+                distanceKm: 16.5,
+                durationMin: 35,
+                hours: 'Mon–Fri 8:00 AM–5:00 PM',
+                address: '10 Hassadhisawee Rd, Sri Phum, Mueang Chiang Mai 50200',
+                note: 'Trilingual (English, Mandarin, Thai) Singapore curriculum · Tel: 053-217-087'
+            },
+            {
+                id: 'acis-school',
+                name: 'Americana Chinese International School (ACIS)',
+                category: 'intl_school',
+                lat: 18.7489944,
+                lng: 99.0321431,
+                distanceKm: 16.7,
+                durationMin: 21,
+                hours: 'Mon–Fri 7:30 AM–5:00 PM · Sat–Sun 9:00 AM–4:00 PM',
+                address: '227 Moo 2, Superhighway, Saraphi, Chiang Mai 50140',
+                note: 'American & trilingual STEM/PBL curriculum (Pre-K to Grade 12) · Tel: 052-135-069'
+            },
+            {
+                id: 'cnx-airport',
+                name: 'Chiang Mai International Airport (CNX)',
+                category: 'other',
+                lat: 18.7692428,
+                lng: 98.9681891,
+                distanceKm: 22.4,
+                durationMin: 32,
+                hours: 'Open 24 hours',
+                address: '60 Mahidol Rd, Suthep, Mueang Chiang Mai 50200',
+                note: 'Direct highway access via Middle Ring Road (~32 mins drive)'
+            }
+        ];
+
+        const I18N = {
+            en: {
+                title: 'Neighborhood Map: Karnkanok Ville 11',
+                locationBadge: 'San Na Meng · San Sai · Chiang Mai',
+                subtitle: '405/25 Karnkanok Ville 11 (Airbnb), San Na Meng, San Sai, Chiang Mai · Click any place for driving distance & Google Maps directions',
+                centerHome: 'Center on Home',
+                copySummary: 'Copy Tenant Summary',
+                searchPlaceholder: 'Search places (e.g., 7-11, PTT, Central, CMIS, hospital)...',
+                radiusLabel: '2 km / 5 km Radius',
+                sortDist: 'Sort: Nearest First',
+                sortDur: 'Sort: Fastest Drive',
+                sortCat: 'Sort: Category',
+                statTotal: 'Places Shown',
+                statNear5: 'Within 5 Mins Drive',
+                statConv: "7-11 & Big C / Lotus's",
+                statSchools: 'International Schools',
+                placesUnit: 'places',
+                schoolsUnit: 'schools',
+                mapOrigin: 'Origin: Karnkanok Ville 11',
+                mapRings: '· Inner ring 2 km / Outer ring 5 km',
+                clickHint: 'Click a pin or list item for details',
+                listTitle: 'Nearby Landmarks & Amenities',
+                routeBtn: 'Route',
+                openMapsBtn: 'Get Directions in Google Maps ↗',
+                openHomeBtn: 'Open Home Pin in Google Maps ↗',
+                emptyTitle: 'No matching places found',
+                emptySub: 'Try clearing the search box or selecting "All"',
+                copiedToast: 'Tenant neighborhood summary copied to clipboard!',
+                km: 'km',
+                min: 'min',
+                cats: {
+                    all: 'All', '7eleven': '7-Eleven', gas: 'Gas Stations', mall: 'Shopping Malls',
+                    hospital: 'Hospitals', market: 'Markets', bigc_lotus: "Big C / Lotus's",
+                    temple: 'Temples', intl_school: 'International Schools', other: 'Other Key Places'
+                }
+            },
+            th: {
+                title: 'แผนที่รอบบ้านพัก: กาญจน์กนกวิลล์ 11 (405/25)',
+                locationBadge: 'สันนาเม็ง · สันทราย · เชียงใหม่',
+                subtitle: 'บ้านพัก Airbnb 405/25 กาญจน์กนกวิลล์ 11 ต.สันนาเม็ง อ.สันทราย · คลิกสถานที่เพื่อดูระยะทางและนำทาง Google Maps',
+                centerHome: 'กลับจุดบ้านพัก',
+                copySummary: 'คัดลอกสรุปส่งลูกค้า',
+                searchPlaceholder: 'ค้นหาสถานที่ เช่น 7-11, ปตท., เซ็นทรัล, ตลาดแม่กวง...',
+                radiusLabel: 'วงรัศมี 2 / 5 กม.',
+                sortDist: 'เรียงตาม: ระยะทางใกล้สุด',
+                sortDur: 'เรียงตาม: ขับรถเร็วสุด',
+                sortCat: 'เรียงตาม: หมวดหมู่',
+                statTotal: 'สถานที่ที่แสดง',
+                statNear5: 'ใกล้บ้าน (ไม่เกิน 5 นาที)',
+                statConv: '7-11 & โลตัส/บิ๊กซี',
+                statSchools: 'โรงเรียนนานาชาติ',
+                placesUnit: 'แห่ง',
+                schoolsUnit: 'แห่ง',
+                mapOrigin: 'จุดเริ่มต้น: บ้านพัก 405/25 กาญจน์กนกวิลล์ 11',
+                mapRings: '· วงใน 2 กม. / วงนอก 5 กม.',
+                clickHint: 'คลิกหมุดหรือรายการเพื่อดูรายละเอียด',
+                listTitle: 'รายชื่อสถานที่สำคัญใกล้บ้าน',
+                routeBtn: 'นำทาง',
+                openMapsBtn: 'เปิดนำทางใน Google Maps ↗',
+                openHomeBtn: 'เปิดพิกัดบ้านพักใน Google Maps ↗',
+                emptyTitle: 'ไม่พบสถานที่ที่ตรงกับการค้นหา',
+                emptySub: 'ลองล้างคำค้นหาหรือเลือกหมวดหมู่ "ทั้งหมด"',
+                copiedToast: 'คัดลอกสรุปสถานที่สำคัญส่งให้ลูกค้าเรียบร้อยแล้ว!',
+                km: 'กม.',
+                min: 'นาที',
+                cats: {
+                    all: 'ทั้งหมด', '7eleven': '7-11', gas: 'ปั๊มน้ำมัน', mall: 'ห้างสรรพสินค้า',
+                    hospital: 'โรงพยาบาล', market: 'ตลาด', bigc_lotus: "Big C / Lotus's",
+                    temple: 'วัด', intl_school: 'โรงเรียนอินเตอร์', other: 'สถานที่สำคัญอื่นๆ'
+                }
+            },
+            zh: {
+                title: '周边地图：Karnkanok Ville 11 别墅',
+                locationBadge: 'San Na Meng · 山甘烹/สันทราย · 清迈',
+                subtitle: 'Airbnb 405/25 Karnkanok Ville 11，清迈 · 点击地点查看驾车距离与 Google 地图导航',
+                centerHome: '回到民宿定位',
+                copySummary: '复制周边指南',
+                searchPlaceholder: '搜索地点（如 7-11, PTT, Central, CMIS, 医院）...',
+                radiusLabel: '2公里 / 5公里 范围圈',
+                sortDist: '排序：距离最近',
+                sortDur: '排序：驾车最快',
+                sortCat: '排序：按分类',
+                statTotal: '显示地点',
+                statNear5: '5分钟车程内',
+                statConv: "7-11 & Big C / Lotus's",
+                statSchools: '国际学校',
+                placesUnit: '处',
+                schoolsUnit: '所',
+                mapOrigin: '起点：Karnkanok Ville 11 (405/25)',
+                mapRings: '· 内圈 2 公里 / 外圈 5 公里',
+                clickHint: '点击地图标记或列表查看详情',
+                listTitle: '周边重要地标与生活设施',
+                routeBtn: '导航',
+                openMapsBtn: '在 Google 地图中导航 ↗',
+                openHomeBtn: '在 Google 地图中查看民宿 ↗',
+                emptyTitle: '未找到匹配的地点',
+                emptySub: '请尝试清空搜索框或选择“全部”',
+                copiedToast: '已复制周边指南，可直接发送给房客！',
+                km: '公里',
+                min: '分钟',
+                cats: {
+                    all: '全部', '7eleven': '7-Eleven', gas: '加油站', mall: '购物中心',
+                    hospital: '医院', market: '生鲜市场', bigc_lotus: "Big C / Lotus's",
+                    temple: '寺庙', intl_school: '国际学校', other: '其他重要地点'
+                }
+            },
+            'zh-TW': {
+                title: '周邊地圖：Karnkanok Ville 11 別墅',
+                locationBadge: 'San Na Meng · 山甘烹/สันทราย · 清邁',
+                subtitle: 'Airbnb 405/25 Karnkanok Ville 11，清邁 · 點擊地點查看駕車距離與 Google 地圖導航',
+                centerHome: '回到民宿定位',
+                copySummary: '複製周邊指南',
+                searchPlaceholder: '搜尋地點（如 7-11, PTT, Central, CMIS, 醫院）...',
+                radiusLabel: '2公里 / 5公里 範圍圈',
+                sortDist: '排序：距離最近',
+                sortDur: '排序：駕車最快',
+                sortCat: '排序：依分類',
+                statTotal: '顯示地點',
+                statNear5: '5分鐘車程內',
+                statConv: "7-11 & Big C / Lotus's",
+                statSchools: '國際學校',
+                placesUnit: '處',
+                schoolsUnit: '所',
+                mapOrigin: '起點：Karnkanok Ville 11 (405/25)',
+                mapRings: '· 內圈 2 公里 / 外圈 5 公里',
+                clickHint: '點擊地圖標記或列表查看詳情',
+                listTitle: '周邊重要地標與生活設施',
+                routeBtn: '導航',
+                openMapsBtn: '在 Google 地圖中導航 ↗',
+                openHomeBtn: '在 Google 地圖中查看民宿 ↗',
+                emptyTitle: '找不到符合的地點',
+                emptySub: '請嘗試清空搜尋框或選擇「全部」',
+                copiedToast: '已複製周邊指南，可直接傳送給房客！',
+                km: '公里',
+                min: '分鐘',
+                cats: {
+                    all: '全部', '7eleven': '7-Eleven', gas: '加油站', mall: '購物中心',
+                    hospital: '醫院', market: '傳統市場', bigc_lotus: "Big C / Lotus's",
+                    temple: '寺廟', intl_school: '國際學校', other: '其他重要地點'
+                }
+            },
+            ja: {
+                title: '周辺マップ：Karnkanok Ville 11',
+                locationBadge: 'サンナーメン · サンサーイ · チェンマイ',
+                subtitle: 'Airbnb 405/25 Karnkanok Ville 11 · 各地点をクリックして車での所要時間とGoogleマップ経路を表示',
+                centerHome: '自宅に戻る',
+                copySummary: '案内をコピー',
+                searchPlaceholder: '場所を検索 (例: 7-11, PTT, Central, CMIS, 病院)...',
+                radiusLabel: '半径 2 km / 5 km',
+                sortDist: '並び替え: 近い順',
+                sortDur: '並び替え: 所要時間が短い順',
+                sortCat: '並び替え: カテゴリ順',
+                statTotal: '表示中の施設',
+                statNear5: '車で5分以内',
+                statConv: "7-11 & Big C / Lotus's",
+                statSchools: 'インター校',
+                placesUnit: '件',
+                schoolsUnit: '校',
+                mapOrigin: '出発地: Karnkanok Ville 11 (405/25)',
+                mapRings: '· 内側 2 km / 外側 5 km',
+                clickHint: 'ピンまたはリストをクリックして詳細を表示',
+                listTitle: '周辺の主要施設・スポット',
+                routeBtn: '経路',
+                openMapsBtn: 'Googleマップで経路を見る ↗',
+                openHomeBtn: 'Googleマップで自宅を見る ↗',
+                emptyTitle: '一致する場所が見つかりません',
+                emptySub: '検索をクリアするか「すべて」を選択してください',
+                copiedToast: 'ゲスト向けの周辺案内をコピーしました！',
+                km: 'km',
+                min: '分',
+                cats: {
+                    all: 'すべて', '7eleven': '7-Eleven', gas: 'ガソリンスタンド', mall: 'ショッピングモール',
+                    hospital: '病院', market: '市場', bigc_lotus: "Big C / Lotus's",
+                    temple: '寺院', intl_school: 'インターナショナルスクール', other: 'その他の主要施設'
+                }
+            },
+            ko: {
+                title: '주변 지도: Karnkanok Ville 11',
+                locationBadge: '산나멩 · 산사이 · 치앙마이',
+                subtitle: 'Airbnb 405/25 Karnkanok Ville 11 · 장소를 클릭하면 운전 거리와 Google 지도 길찾기를 확인할 수 있습니다',
+                centerHome: '숙소 위치로',
+                copySummary: '게스트용 요약 복사',
+                searchPlaceholder: '장소 검색 (예: 7-11, PTT, Central, CMIS, 병원)...',
+                radiusLabel: '반경 2km / 5km',
+                sortDist: '정렬: 가까운 순',
+                sortDur: '정렬: 빠른 운전 순',
+                sortCat: '정렬: 카테고리 순',
+                statTotal: '표시된 장소',
+                statNear5: '차량 5분 이내',
+                statConv: "7-11 & Big C / Lotus's",
+                statSchools: '국제학교',
+                placesUnit: '곳',
+                schoolsUnit: '곳',
+                mapOrigin: '출발지: Karnkanok Ville 11 (405/25)',
+                mapRings: '· 안쪽 2km / 바깥쪽 5km',
+                clickHint: '핀이나 목록을 클릭하여 상세정보 보기',
+                listTitle: '주변 주요 시설 및 편의시설',
+                routeBtn: '길찾기',
+                openMapsBtn: 'Google 지도에서 길찾기 ↗',
+                openHomeBtn: 'Google 지도에서 숙소 보기 ↗',
+                emptyTitle: '검색 결과가 없습니다',
+                emptySub: '검색어를 지우거나 "전체"를 선택해 보세요',
+                copiedToast: '게스트용 주변 안내 요약이 복사되었습니다!',
+                km: 'km',
+                min: '분',
+                cats: {
+                    all: '전체', '7eleven': '7-Eleven', gas: '주유소', mall: '쇼핑몰',
+                    hospital: '병원', market: '시장', bigc_lotus: "Big C / Lotus's",
+                    temple: '사원', intl_school: '국제학교', other: '기타 주요 장소'
+                }
+            },
+            fr: {
+                title: 'Carte du quartier : Karnkanok Ville 11',
+                locationBadge: 'San Na Meng · San Sai · Chiang Mai',
+                subtitle: 'Airbnb 405/25 Karnkanok Ville 11 · Cliquez sur un lieu pour voir la distance et l’itinéraire Google Maps',
+                centerHome: 'Centrer sur la maison',
+                copySummary: 'Copier le résumé',
+                searchPlaceholder: 'Rechercher (ex : 7-11, PTT, Central, CMIS, hôpital)...',
+                radiusLabel: 'Rayon 2 km / 5 km',
+                sortDist: 'Trier : Plus proche',
+                sortDur: 'Trier : Trajet le plus rapide',
+                sortCat: 'Trier : Catégorie',
+                statTotal: 'Lieux affichés',
+                statNear5: 'À moins de 5 min',
+                statConv: "7-11 & Big C / Lotus's",
+                statSchools: 'Écoles internationales',
+                placesUnit: 'lieux',
+                schoolsUnit: 'écoles',
+                mapOrigin: 'Départ : Karnkanok Ville 11 (405/25)',
+                mapRings: '· Cercle int. 2 km / ext. 5 km',
+                clickHint: 'Cliquez sur un repère ou un élément',
+                listTitle: 'Lieux et commodités à proximité',
+                routeBtn: 'Itinéraire',
+                openMapsBtn: 'Itinéraire Google Maps ↗',
+                openHomeBtn: 'Voir la maison sur Google Maps ↗',
+                emptyTitle: 'Aucun lieu trouvé',
+                emptySub: 'Effacez la recherche ou sélectionnez « Tous »',
+                copiedToast: 'Résumé copié dans le presse-papiers !',
+                km: 'km',
+                min: 'min',
+                cats: {
+                    all: 'Tous', '7eleven': '7-Eleven', gas: 'Stations-service', mall: 'Centres commerciaux',
+                    hospital: 'Hôpitaux', market: 'Marchés', bigc_lotus: "Big C / Lotus's",
+                    temple: 'Temples', intl_school: 'Écoles internationales', other: 'Autres lieux clés'
+                }
+            },
+            de: {
+                title: 'Umgebungskarte: Karnkanok Ville 11',
+                locationBadge: 'San Na Meng · San Sai · Chiang Mai',
+                subtitle: 'Airbnb 405/25 Karnkanok Ville 11 · Klicken Sie auf einen Ort für Entfernung & Google Maps Route',
+                centerHome: 'Auf Haus zentrieren',
+                copySummary: 'Übersicht kopieren',
+                searchPlaceholder: 'Suchen (z. B. 7-11, PTT, Central, CMIS, Krankenhaus)...',
+                radiusLabel: '2 km / 5 km Radius',
+                sortDist: 'Sortieren: Nächste zuerst',
+                sortDur: 'Sortieren: Schnellste Fahrt',
+                sortCat: 'Sortieren: Kategorie',
+                statTotal: 'Angezeigte Orte',
+                statNear5: 'In 5 Min. erreichbar',
+                statConv: "7-11 & Big C / Lotus's",
+                statSchools: 'Internationale Schulen',
+                placesUnit: 'Orte',
+                schoolsUnit: 'Schulen',
+                mapOrigin: 'Start: Karnkanok Ville 11 (405/25)',
+                mapRings: '· Innenring 2 km / Außenring 5 km',
+                clickHint: 'Pin oder Eintrag für Details anklicken',
+                listTitle: 'Wichtige Orte in der Nähe',
+                routeBtn: 'Route',
+                openMapsBtn: 'Route in Google Maps ↗',
+                openHomeBtn: 'Haus in Google Maps öffnen ↗',
+                emptyTitle: 'Keine passenden Orte gefunden',
+                emptySub: 'Suche leeren oder „Alle“ auswählen',
+                copiedToast: 'Zusammenfassung in die Zwischenablage kopiert!',
+                km: 'km',
+                min: 'Min.',
+                cats: {
+                    all: 'Alle', '7eleven': '7-Eleven', gas: 'Tankstellen', mall: 'Einkaufszentren',
+                    hospital: 'Krankenhäuser', market: 'Märkte', bigc_lotus: "Big C / Lotus's",
+                    temple: 'Tempel', intl_school: 'Internationale Schulen', other: 'Weitere wichtige Orte'
+                }
+            },
+            es: {
+                title: 'Mapa del vecindario: Karnkanok Ville 11',
+                locationBadge: 'San Na Meng · San Sai · Chiang Mai',
+                subtitle: 'Airbnb 405/25 Karnkanok Ville 11 · Haz clic en cualquier lugar para ver distancia y ruta en Google Maps',
+                centerHome: 'Centrar en la casa',
+                copySummary: 'Copiar resumen',
+                searchPlaceholder: 'Buscar (ej. 7-11, PTT, Central, CMIS, hospital)...',
+                radiusLabel: 'Radio 2 km / 5 km',
+                sortDist: 'Ordenar: Más cercano',
+                sortDur: 'Ordenar: Más rápido',
+                sortCat: 'Ordenar: Categoría',
+                statTotal: 'Lugares mostrados',
+                statNear5: 'A menos de 5 min',
+                statConv: "7-11 & Big C / Lotus's",
+                statSchools: 'Escuelas internacionales',
+                placesUnit: 'lugares',
+                schoolsUnit: 'escuelas',
+                mapOrigin: 'Origen: Karnkanok Ville 11 (405/25)',
+                mapRings: '· Anillo int. 2 km / ext. 5 km',
+                clickHint: 'Haz clic en un pin o elemento',
+                listTitle: 'Lugares y servicios cercanos',
+                routeBtn: 'Ruta',
+                openMapsBtn: 'Cómo llegar en Google Maps ↗',
+                openHomeBtn: 'Ver casa en Google Maps ↗',
+                emptyTitle: 'No se encontraron lugares',
+                emptySub: 'Borra la búsqueda o selecciona "Todos"',
+                copiedToast: '¡Resumen copiado al portapapeles!',
+                km: 'km',
+                min: 'min',
+                cats: {
+                    all: 'Todos', '7eleven': '7-Eleven', gas: 'Gasolineras', mall: 'Centros comerciales',
+                    hospital: 'Hospitales', market: 'Mercados', bigc_lotus: "Big C / Lotus's",
+                    temple: 'Templos', intl_school: 'Escuelas internacionales', other: 'Otros lugares clave'
+                }
+            },
+            ru: {
+                title: 'Карта района: Karnkanok Ville 11',
+                locationBadge: 'Сан-На-Менг · Сан-Сай · Чиангмай',
+                subtitle: 'Airbnb 405/25 Karnkanok Ville 11 · Нажмите на место, чтобы увидеть расстояние и маршрут в Google Maps',
+                centerHome: 'К дому',
+                copySummary: 'Копировать гид',
+                searchPlaceholder: 'Поиск (напр. 7-11, PTT, Central, CMIS, больница)...',
+                radiusLabel: 'Радиус 2 км / 5 км',
+                sortDist: 'Сортировка: Ближайшие',
+                sortDur: 'Сортировка: Быстрее доехать',
+                sortCat: 'Сортировка: По категории',
+                statTotal: 'Показано мест',
+                statNear5: 'До 5 мин на авто',
+                statConv: "7-11 и Big C / Lotus's",
+                statSchools: 'Междунар. школы',
+                placesUnit: 'мест',
+                schoolsUnit: 'школ',
+                mapOrigin: 'Старт: Karnkanok Ville 11 (405/25)',
+                mapRings: '· Внутр. 2 км / внеш. 5 км',
+                clickHint: 'Нажмите на метку или список',
+                listTitle: 'Важные места и инфраструктура рядом',
+                routeBtn: 'Маршрут',
+                openMapsBtn: 'Маршрут в Google Maps ↗',
+                openHomeBtn: 'Открыть дом в Google Maps ↗',
+                emptyTitle: 'Ничего не найдено',
+                emptySub: 'Очистите поиск или выберите «Все»',
+                copiedToast: 'Краткий гид для гостей скопирован!',
+                km: 'км',
+                min: 'мин',
+                cats: {
+                    all: 'Все', '7eleven': '7-Eleven', gas: 'АЗС', mall: 'Торговые центры',
+                    hospital: 'Больницы', market: 'Рынки', bigc_lotus: "Big C / Lotus's",
+                    temple: 'Храмы', intl_school: 'Междунар. школы', other: 'Другие важные места'
+                }
+            }
+        };
+
+        let savedLang = 'en';
+        try {
+            const stored = localStorage.getItem('kv11_lang');
+            if (stored && I18N[stored]) savedLang = stored;
+        } catch (e) { }
+
+        const state = {
+            lang: savedLang,
+            activeCategory: 'all',
+            searchQuery: '',
+            sortBy: 'distance',
+            selectedPlaceId: null,
+            showRadius: true
+        };
+
+        function t(key) {
+            return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key];
+        }
+
+        function catLabel(catKey) {
+            return (I18N[state.lang] && I18N[state.lang].cats && I18N[state.lang].cats[catKey]) || CATEGORIES[catKey].label;
+        }
+
+        // Initialize Map
+        const map = L.map('map', {
+            center: [HOME.lat, HOME.lng],
+            zoom: 13,
+            zoomControl: true
+        });
+
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, TomTom, HERE, USGS',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Radius Circles
+        const radiusGroup = L.layerGroup().addTo(map);
+        const circle2km = L.circle([HOME.lat, HOME.lng], {
+            radius: 2000,
+            color: '#0f766e',
+            weight: 1.5,
+            dashArray: '5, 6',
+            fillColor: '#14b8a6',
+            fillOpacity: 0.06
+        });
+        const circle5km = L.circle([HOME.lat, HOME.lng], {
+            radius: 5000,
+            color: '#0284c7',
+            weight: 1.2,
+            dashArray: '6, 8',
+            fillColor: '#38bdf8',
+            fillOpacity: 0.03
+        });
+        radiusGroup.addLayer(circle2km);
+        radiusGroup.addLayer(circle5km);
+
+        // Route Line Layer (drawn when user selects a place)
+        const routeLineLayer = L.layerGroup().addTo(map);
+
+        // Home Marker
+        const homeIcon = L.divIcon({
+            className: '',
+            html: `<div class="custom-pin home-pin" style="width:40px;height:40px;">🏠</div>`,
+            iconSize: [40, 40],
+            iconAnchor: [20, 20],
+            popupAnchor: [0, -20]
+        });
+
+        const homeMarker = L.marker([HOME.lat, HOME.lng], { icon: homeIcon, zIndexOffset: 1000 }).addTo(map);
+        function bindHomePopup() {
+            homeMarker.bindPopup(`
+        <div style="min-width:210px;">
+          <div style="font-weight:700;font-size:14px;color:#0f766e;margin-bottom:4px;">🏠 ${HOME.name}</div>
+          <div style="font-size:12px;color:#475569;margin-bottom:8px;">${HOME.address}</div>
+          <a href="https://www.google.com/maps/search/?api=1&query=${HOME.lat},${HOME.lng}" target="_blank" rel="noopener noreferrer"
+            style="display:inline-block;padding:6px 10px;background:#0f766e;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;">
+            ${t('openHomeBtn')}
+          </a>
+        </div>
+      `);
+        }
+        bindHomePopup();
+
+        // Place Markers Map
+        const markersLayer = L.layerGroup().addTo(map);
+        const markerById = {};
+
+        function getDirectionsUrl(place) {
+            return `https://www.google.com/maps/dir/?api=1&origin=${HOME.lat},${HOME.lng}&destination=${place.lat},${place.lng}&travelmode=driving`;
+        }
+
+        function createPlaceIcon(place, isSelected) {
+            const cat = CATEGORIES[place.category];
+            const size = isSelected ? 38 : 30;
+            const border = isSelected ? '3px solid #0f172a' : '2.5px solid #ffffff';
+            return L.divIcon({
+                className: '',
+                html: `<div class="custom-pin" style="width:${size}px;height:${size}px;background:${cat.color};border:${border};font-size:${isSelected ? 17 : 14}px;">${cat.emoji}</div>`,
+                iconSize: [size, size],
+                iconAnchor: [size / 2, size / 2],
+                popupAnchor: [0, -size / 2]
+            });
+        }
+
+        function buildPopupHtml(place) {
+            const cat = CATEGORIES[place.category];
+            return `
+        <div style="min-width:225px;max-width:260px;">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:600;background:${cat.bg};color:${cat.color};border:1px solid ${cat.border};">
+              ${cat.emoji} ${catLabel(place.category)}
+            </span>
+          </div>
+          <div style="font-weight:700;font-size:14px;color:#0f172a;margin-bottom:4px;">${place.name}</div>
+          <div style="display:flex;gap:8px;font-size:12px;font-weight:600;color:#0f766e;margin-bottom:6px;">
+            <span>🚗 ${place.distanceKm} ${t('km')}</span>
+            <span>⏱️ ~${place.durationMin} ${t('min')}</span>
+          </div>
+          <div style="font-size:11.5px;color:#475569;margin-bottom:3px;">🕒 ${place.hours}</div>
+          <div style="font-size:11.5px;color:#64748b;margin-bottom:8px;">${place.note}</div>
+          <a href="${getDirectionsUrl(place)}" target="_blank" rel="noopener noreferrer"
+            style="display:block;text-align:center;padding:7px 10px;background:#0f766e;color:#fff;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;">
+            ${t('openMapsBtn')}
+          </a>
+        </div>
+      `;
+        }
+
+        function getFilteredPlaces() {
+            const q = state.searchQuery.trim().toLowerCase();
+            let list = PLACES.filter(p => {
+                const matchCat = state.activeCategory === 'all' || p.category === state.activeCategory;
+                const matchQ = !q ||
+                    p.name.toLowerCase().includes(q) ||
+                    p.address.toLowerCase().includes(q) ||
+                    p.note.toLowerCase().includes(q) ||
+                    CATEGORIES[p.category].label.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            if (state.sortBy === 'distance') {
+                list.sort((a, b) => a.distanceKm - b.distanceKm);
+            } else if (state.sortBy === 'duration') {
+                list.sort((a, b) => a.durationMin - b.durationMin || a.distanceKm - b.distanceKm);
+            } else if (state.sortBy === 'category') {
+                list.sort((a, b) => CATEGORIES[a.category].label.localeCompare(CATEGORIES[b.category].label, 'en') || a.distanceKm - b.distanceKm);
+            }
+            return list;
+        }
+
+        function renderCategoryChips() {
+            const container = document.getElementById('categoryChips');
+            const counts = { all: PLACES.length };
+            for (const p of PLACES) {
+                counts[p.category] = (counts[p.category] || 0) + 1;
+            }
+
+            container.innerHTML = Object.entries(CATEGORIES).map(([key, cat]) => {
+                const active = state.activeCategory === key;
+                const count = counts[key] || 0;
+                const cls = active
+                    ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+                const badgeCls = active
+                    ? 'bg-teal-600 text-white'
+                    : 'bg-slate-100 text-slate-600';
+                return `
+          <button type="button" data-cat="${key}"
+            class="cat-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${cls}">
+            <span>${cat.emoji}</span>
+            <span>${catLabel(key)}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}">${count}</span>
+          </button>
+        `;
+            }).join('');
+
+            container.querySelectorAll('.cat-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.activeCategory = btn.dataset.cat;
+                    state.selectedPlaceId = null;
+                    routeLineLayer.clearLayers();
+                    document.getElementById('selectedBadge').textContent = t('clickHint');
+                    renderAll();
+                });
+            });
+        }
+
+        function selectPlace(placeId) {
+            const place = PLACES.find(p => p.id === placeId);
+            if (!place) return;
+            state.selectedPlaceId = placeId;
+
+            Object.entries(markerById).forEach(([id, marker]) => {
+                const p = PLACES.find(item => item.id === id);
+                if (p) marker.setIcon(createPlaceIcon(p, id === placeId));
+            });
+
+            const targetMarker = markerById[placeId];
+            if (targetMarker) {
+                map.flyTo([place.lat, place.lng], 15, { duration: 0.6 });
+                targetMarker.openPopup();
+            }
+
+            routeLineLayer.clearLayers();
+            L.polyline([[HOME.lat, HOME.lng], [place.lat, place.lng]], {
+                color: '#0f766e',
+                weight: 3,
+                dashArray: '7, 7',
+                opacity: 0.8
+            }).addTo(routeLineLayer);
+
+            document.getElementById('selectedBadge').textContent = `${CATEGORIES[place.category].emoji} ${place.name} (${place.distanceKm} ${t('km')} · ~${place.durationMin} ${t('min')})`;
+            renderPlacesList(getFilteredPlaces());
+
+            const activeCard = document.querySelector(`[data-place-card="${placeId}"]`);
+            if (activeCard) {
+                activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function renderMapMarkers(filtered) {
+            markersLayer.clearLayers();
+            Object.keys(markerById).forEach(k => delete markerById[k]);
+
+            filtered.forEach(place => {
+                const isSelected = state.selectedPlaceId === place.id;
+                const marker = L.marker([place.lat, place.lng], {
+                    icon: createPlaceIcon(place, isSelected)
+                });
+                marker.bindPopup(buildPopupHtml(place));
+                marker.on('click', () => selectPlace(place.id));
+                marker.addTo(markersLayer);
+                markerById[place.id] = marker;
+            });
+        }
+
+        function renderPlacesList(filtered) {
+            const listEl = document.getElementById('placesList');
+            document.getElementById('listCountBadge').textContent = `${filtered.length} ${t('placesUnit')}`;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+          <div class="p-8 text-center text-slate-500">
+            <div class="text-2xl mb-2">🔍</div>
+            <div class="text-sm font-medium text-slate-700">${t('emptyTitle')}</div>
+            <div class="text-xs text-slate-400 mt-1">${t('emptySub')}</div>
+          </div>
+        `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(place => {
+                const cat = CATEGORIES[place.category];
+                const isSelected = state.selectedPlaceId === place.id;
+                return `
+          <div data-place-card="${place.id}"
+            class="place-card p-3.5 transition cursor-pointer ${isSelected ? 'bg-teal-50/80 border-l-4 border-l-teal-700' : 'hover:bg-slate-50'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                    style="background:${cat.bg};color:${cat.color};border:1px solid ${cat.border};">
+                    ${cat.emoji} ${catLabel(place.category)}
+                  </span>
+                  <span class="text-[11px] font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-full">
+                    ${place.distanceKm} ${t('km')} · ~${place.durationMin} ${t('min')}
+                  </span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 leading-snug">${place.name}</h3>
+                <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">${place.note}</p>
+                <div class="text-[11px] text-slate-400 mt-1">🕒 ${place.hours}</div>
+              </div>
+              <a href="${getDirectionsUrl(place)}" target="_blank" rel="noopener noreferrer"
+                class="dir-link shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-teal-700 hover:text-white text-slate-700 transition"
+                title="Open Google Maps Directions">
+                <span>${t('routeBtn')}</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </div>
+        `;
+            }).join('');
+
+            listEl.querySelectorAll('.place-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.dir-link')) return;
+                    selectPlace(card.dataset.placeCard);
+                });
+            });
+        }
+
+        function updateStats(filtered) {
+            document.getElementById('statTotal').textContent = `${filtered.length} ${t('placesUnit')}`;
+            const near5 = filtered.filter(p => p.durationMin <= 5).length;
+            document.getElementById('statNear5Min').textContent = `${near5} ${t('placesUnit')}`;
+            const convCount = PLACES.filter(p => p.category === '7eleven' || p.category === 'bigc_lotus').length;
+            document.getElementById('statConvenience').textContent = `${convCount} ${t('placesUnit')}`;
+            const schoolCount = PLACES.filter(p => p.category === 'intl_school').length;
+            document.getElementById('statSchools').textContent = `${schoolCount} ${t('schoolsUnit')}`;
+        }
+
+        function applyTranslations() {
+            document.documentElement.lang = state.lang;
+            document.getElementById('hdrTitle').textContent = t('title');
+            document.getElementById('hdrLocationBadge').textContent = t('locationBadge');
+            document.getElementById('hdrSubtitle').textContent = t('subtitle');
+            document.getElementById('lblResetView').textContent = t('centerHome');
+            document.getElementById('lblCopySummary').textContent = t('copySummary');
+            document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+            document.getElementById('lblRadius').textContent = t('radiusLabel');
+            document.getElementById('optSortDist').textContent = t('sortDist');
+            document.getElementById('optSortDur').textContent = t('sortDur');
+            document.getElementById('optSortCat').textContent = t('sortCat');
+            document.getElementById('lblStatTotal').textContent = t('statTotal');
+            document.getElementById('lblStatNear5').textContent = t('statNear5');
+            document.getElementById('lblStatConv').textContent = t('statConv');
+            document.getElementById('lblStatSchools').textContent = t('statSchools');
+            document.getElementById('lblMapOrigin').textContent = t('mapOrigin');
+            document.getElementById('lblMapRings').textContent = t('mapRings');
+            document.getElementById('lblListTitle').textContent = t('listTitle');
+            if (!state.selectedPlaceId) {
+                document.getElementById('selectedBadge').textContent = t('clickHint');
+            }
+            bindHomePopup();
+            renderAll();
+        }
+
+        function renderAll() {
+            const filtered = getFilteredPlaces();
+            renderCategoryChips();
+            renderMapMarkers(filtered);
+            renderPlacesList(filtered);
+            updateStats(filtered);
+        }
+
+        // Search Input
+        const searchInput = document.getElementById('searchInput');
+        const btnClearSearch = document.getElementById('btnClearSearch');
+        searchInput.addEventListener('input', (e) => {
+            state.searchQuery = e.target.value;
+            btnClearSearch.classList.toggle('hidden', !state.searchQuery);
+            renderAll();
+        });
+        btnClearSearch.addEventListener('click', () => {
+            state.searchQuery = '';
+            searchInput.value = '';
+            btnClearSearch.classList.add('hidden');
+            renderAll();
+        });
+
+        // Sort Select
+        document.getElementById('sortSelect').addEventListener('change', (e) => {
+            state.sortBy = e.target.value;
+            renderAll();
+        });
+
+        // Radius Toggle
+        document.getElementById('toggleRadius').addEventListener('change', (e) => {
+            state.showRadius = e.target.checked;
+            if (state.showRadius) {
+                radiusGroup.addTo(map);
+            } else {
+                map.removeLayer(radiusGroup);
+            }
+        });
+
+        // Reset View
+        document.getElementById('btnResetView').addEventListener('click', () => {
+            state.selectedPlaceId = null;
+            routeLineLayer.clearLayers();
+            document.getElementById('selectedBadge').textContent = t('clickHint');
+            map.flyTo([HOME.lat, HOME.lng], 13, { duration: 0.6 });
+            homeMarker.openPopup();
+            renderAll();
+        });
+
+        // Toast Helper
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2800);
+        }
+
+        // Copy Summary for Tenant
+        document.getElementById('btnCopySummary').addEventListener('click', async () => {
+            const lines = [
+                '📍 Neighborhood Guide: Karnkanok Ville 11 (San Na Meng, San Sai, Chiang Mai)',
+                '',
+                '🏪 7-Eleven (24 Hours):',
+                '• 7-Eleven San Na Meng #23452 (1.0 km / ~3 min)',
+                '• 7-Eleven Santisuk Market (2.1 km / ~4 min)',
+                '• 7-Eleven Kurusapa Village (2.2 km / ~6 min)',
+                '• 7-Eleven PTTOR San Na Meng (6.0 km / ~11 min)',
+                '',
+                "🛒 Big C / Lotus's / Shopping Malls:",
+                '• Mini Big C San Na Meng (1.5 km / ~4 min)',
+                "• Lotus's Go Fresh San Na Meng (1.6 km / ~4 min)",
+                "• Lotus's Go Fresh Kha Charoen Market (2.2 km / ~4 min)",
+                '• HomePro San Sai (5.1 km / ~14 min)',
+                '• Meta Mall & Rimping Supermarket (6.6 km / ~10 min)',
+                '• One Nimman & Nimmanhaemin (15.1 km / ~29 min)',
+                "• Lotus's Ruamchok (9.3 km / ~18 min)",
+                '• Central Chiangmai / Central Festival (9.6 km / ~18 min)',
+                '• Big C Extra Chiang Mai 2 (9.7 km / ~17 min)',
+                '',
+                '⛽ Gas Stations:',
+                '• PT San Sai 4 (2.0 km / ~5 min)',
+                '• PTT Station San Na Meng + EV Charger (6.0 km / ~11 min)',
+                '',
+                '🥦 Fresh Markets:',
+                '• Kha Charoen Market (2.1 km / ~4 min)',
+                '• Mae Kuang Market (5.5 km / ~9 min)',
+                '• Sam Yaek Market (8.1 km / ~14 min)',
+                '',
+                '🏥 Hospitals & Clinics:',
+                '• San Na Meng Subdistrict Health Center (1.2 km / ~3 min)',
+                '• Bangkok Hospital Chiang Mai (10.8 km / ~16 min)',
+                '• Theppanya Hospital (10.9 km / ~17 min)',
+                '• San Sai Hospital (14.4 km / ~25 min)',
+                '',
+                '🎓 International & Bilingual Schools:',
+                '• Tonkla School Chiang Mai (7.5 km / ~18 min)',
+                '• Chiang Mai International School - CMIS (10.9 km / ~23 min)',
+                '• Nakornpayap International School - NIS (12.3 km / ~19 min)',
+                '• Unity Concord International School - UCIS (15.3 km / ~19 min)',
+                '• Singapore International School - SISB (16.5 km / ~35 min)',
+                '• Americana Chinese International School - ACIS (16.7 km / ~21 min)',
+                '',
+                '🛕 Temples & Other Key Landmarks:',
+                '• Wat San Na Meng (0.55 km / ~2 min) · Wat Mae Kuang (3.1 km)',
+                '• 24-Hour Self-Service Laundry (0.65 km / ~2 min)',
+                '• San Sai Police Station (2.8 km / ~8 min)',
+                '• Tweechol Botanic Garden (5.2 km / ~7 min)',
+                '• Arcade Bus Terminal 3 (9.9 km / ~20 min) · Payap Univ. (10.4 km)',
+                '• Chiang Mai International Airport (22.4 km / ~32 min)'
+            ].join('\n');
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(lines);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = lines;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                showToast(t('copiedToast'));
+            } catch (err) {
+                const ta = document.createElement('textarea');
+                ta.value = lines;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(t('copiedToast'));
+            }
+        });
+
+        // Language Switcher
+        const langSelect = document.getElementById('langSelect');
+        langSelect.value = state.lang;
+        langSelect.addEventListener('change', (e) => {
+            state.lang = e.target.value;
+            try { localStorage.setItem('kv11_lang', state.lang); } catch (err) { }
+            applyTranslations();
+        });
+
+        // Init
+        applyTranslations();
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+
+</html>
